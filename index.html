@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soska Zal</title>
+<meta name="theme-color" content="#101214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soska Zal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="fonts.css">
+</head>
+<body>
+<style>
+:root{
+  --bg:#101214; --surface:#191C20; --surface2:#20242A; --line:#2B3038;
+  --text:#EEF0F2; --muted:#9AA2AC; --faint:#5F6872;
+  --acc:#FF7A3C; --acc-soft:rgba(255,122,60,.14);
+  --ok:#3DCB8B; --ok-soft:rgba(61,203,139,.13);
+  --red:#E25D5D; --red-soft:rgba(226,93,93,.13);
+  --chip:#262B32; --grid:#262B32;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Rubik',-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh}
+.num{font-family:'Unbounded','Rubik',sans-serif;font-variant-numeric:tabular-nums}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+::placeholder{color:var(--faint)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px;font-weight:500}
+
+#topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;display:flex;align-items:center;gap:10px}
+.brand{font-family:'Unbounded',sans-serif;font-weight:700;font-size:15px;letter-spacing:.05em}
+.brand em{color:var(--acc);font-style:normal}
+.wk-chip{margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600}
+.wk-chip b{color:var(--acc)}
+.gear{width:34px;height:34px;border-radius:999px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px}
+
+#view{flex:1;padding:4px 16px calc(92px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card h3 .r{margin-left:auto;font-size:12.5px;color:var(--acc);font-weight:600}
+.empty{color:var(--faint);font-size:13.5px;text-align:center;padding:16px 0}
+.sec{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:16px 2px 8px}
+.note{font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.5}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;padding:13px 16px;font-weight:600;font-size:14.5px;background:var(--acc);color:#1A0E06;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#06231A}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.sm{padding:8px 13px;font-size:12.5px;border-radius:10px;width:auto}
+.iconbtn{width:38px;height:38px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.chip{background:var(--chip);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:500}
+.fx{color:var(--faint);padding:3px 7px;font-size:14px}
+
+.hero{text-align:center;padding:26px 0 8px}
+.hero .hb{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700}
+.hero .hs{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+.exrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:none}
+.exrow .xh{display:flex;align-items:center;gap:8px}
+.exrow .xn{font-weight:600;font-size:14px;flex:1}
+.exrow .xs{font-size:12.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.pr-flag{color:var(--acc);font-size:11px;font-weight:700}
+
+.ex-set{display:flex;gap:8px;align-items:center;margin-top:7px}
+.ex-set input{width:76px;text-align:center;padding:8px 4px}
+.ex-set.drop{margin-left:24px}
+.ex-set .ds{color:var(--acc);font-size:13px}
+
+.hrow{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:none}
+.hrow .hd{width:44px;flex:none;text-align:center}
+.hrow .hd b{font-size:19px;font-family:'Unbounded',sans-serif;display:block}
+.hrow .hd span{font-size:10px;color:var(--faint)}
+.hrow .hm{flex:1;min-width:0}
+.hrow .ht{font-weight:600;font-size:13.5px}
+.hrow .hs2{font-size:11.5px;color:var(--muted);margin-top:2px}
+.hrow .open{color:var(--faint);font-size:17px}
+
+.daynav{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.daynav .dn{flex:1;text-align:center;font-weight:600;font-size:14.5px}
+.daynav .dn span{display:block;font-size:11px;color:var(--muted);font-weight:400}
+
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 13px;flex:1}
+.tile .k{font-size:11px;color:var(--muted);font-weight:500}
+.tile .v{font-size:19px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+
+#tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:40;background:rgba(25,28,32,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;color:var(--faint);font-size:10.5px;font-weight:500}
+#tabbar button .ti{font-size:20px;line-height:1}
+#tabbar button.on{color:var(--acc)}
+
+#modal-root{position:fixed;inset:0;z-index:60;display:none}
+#modal-root.open{display:block}
+.mback{position:absolute;inset:0;background:rgba(5,7,9,.6);backdrop-filter:blur(3px)}
+.sheet{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:none;max-height:88vh;display:flex;flex-direction:column;animation:up .22s ease}
+@keyframes up{from{transform:translate(-50%,36px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.sheet{animation:none}}
+.sheet-h{display:flex;align-items:center;padding:16px 18px 10px;gap:10px}
+.sheet-h b{font-size:16px;flex:1}
+.sheet-x{width:30px;height:30px;border-radius:99px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.sheet-b{overflow-y:auto;padding:0 18px 14px;-webkit-overflow-scrolling:touch}
+.sheet-f{padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--line);display:flex;gap:10px}
+
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;width:92%;max-width:400px}
+.tst{background:#E9ECEF;color:#15181C;border-radius:13px;padding:10px 16px;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s ease;text-align:center}
+.tst.acc{background:var(--acc);color:#1A0E06}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+.prrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.prrow:last-child{border-bottom:none}
+.prrow .pa{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc)}
+.prrow .pd{font-size:11px;color:var(--faint)}
+.chart-wrap{overflow-x:auto}
+.axis-t{font-size:9.5px;fill:var(--faint);font-family:'Rubik',sans-serif}
+.val-t{font-size:10px;fill:var(--muted);font-family:'Rubik',sans-serif;font-weight:600}
+</style>
+
+<div id="app">
+  <header id="topbar">
+    <div class="brand">SOSKA<em>ZAL</em></div>
+    <div class="wk-chip">Bu həftə: <b id="hdr-week">0</b><span id="hdr-target"></span></div>
+    <button class="gear" data-act="openSettings" aria-label="Tənzimləmələr">⚙︎</button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabbar">
+    <button data-tab="today"><span class="ti">🏋️</span>Məşq</button>
+    <button data-tab="history"><span class="ti">🗓</span>Tarixçə</button>
+    <button data-tab="stats"><span class="ti">📈</span>Statistika</button>
+  </nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const APP_VER = '1';
+/* ============ Soska Zal — sadə və səliqəli məşq qeydiyyatı ============ */
+const $ = s => document.querySelector(s);
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10);
+const pad = n => String(n).padStart(2,'0');
+const ds = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr = () => ds(new Date());
+const parseD = s => { const [y,m,dd] = s.split('-').map(Number); return new Date(y, m-1, dd); };
+const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ds(d); };
+const numv = v => { const n = Number(String(v==null?'':v).trim().replace(',', '.')); return isFinite(n) ? n : 0; };
+const WD = ['B.','B.e.','Ç.a.','Çər.','C.a.','Cümə','Şən.'];
+const MONTHS = ['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const fmtDate = s => { const d = parseD(s); return d.getDate()+' '+MONTHS[d.getMonth()]+', '+['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'][d.getDay()]; };
+const fmtShort = s => { const d = parseD(s); return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3); };
+const fmtMin = m => { m = Math.round(m||0); const h = Math.floor(m/60); return h ? h+' s '+(m%60?m%60+' dəq':'') : m+' dəq'; };
+const weekStart = s => { const d = parseD(s); const wd = (d.getDay()+6)%7; d.setDate(d.getDate()-wd); return ds(d); };
+
+let S = { workouts:{}, settings:{weekTarget:3}, updatedAt:0 };
+const LSKEY = 'soskazal-v1';
+function load(){ try{ const r = localStorage.getItem(LSKEY); if(r){ const d = JSON.parse(r); if(d && d.workouts) S = d; } }catch(e){} }
+function save(){ S.updatedAt = Date.now(); try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function setsStr(sets){
+  const out = [];
+  for(const s of (sets||[])){
+    const p = s.r+'×'+(s.w||0)+'kq';
+    if(s.drop && out.length) out[out.length-1] += ' ↘' + p;
+    else out.push(p);
+  }
+  return out.join('  ·  ');
+}
+function allExNames(){
+  const set = new Set();
+  for(const d of Object.keys(S.workouts)) for(const e of (S.workouts[d].ex||[])) if(e.name) set.add(e.name);
+  return Array.from(set).sort().slice(0,60);
+}
+function allGyms(){
+  const set = new Set();
+  for(const d of Object.keys(S.workouts)) if(S.workouts[d].gym) set.add(S.workouts[d].gym);
+  return Array.from(set).slice(0,15);
+}
+function lastExInfo(name, beforeDate){
+  name = (name||'').toLowerCase().trim(); if(!name) return null;
+  let best = null;
+  for(const d of Object.keys(S.workouts)){
+    if(d >= beforeDate) continue;
+    for(const e of (S.workouts[d].ex||[])){
+      if((e.name||'').toLowerCase().trim() !== name) continue;
+      if(!best || d > best.date){
+        const maxW = Math.max(...(e.sets||[]).map(s=>Number(s.w)||0), 0);
+        const reps = (e.sets||[]).reduce((s,x)=>s+(Number(x.r)||0), 0);
+        best = {date:d, maxW, reps, str: setsStr(e.sets)};
+      }
+    }
+  }
+  return best;
+}
+function allTimeMax(name, exceptDate){
+  name = (name||'').toLowerCase().trim();
+  let mx = 0;
+  for(const d of Object.keys(S.workouts)){
+    for(const e of (S.workouts[d].ex||[])){
+      if((e.name||'').toLowerCase().trim() !== name) continue;
+      if(d === exceptDate) continue;
+      mx = Math.max(mx, ...(e.sets||[]).map(s=>Number(s.w)||0));
+    }
+  }
+  return mx;
+}
+function weekCount(){
+  const ws = weekStart(todayStr());
+  let n = 0;
+  for(let i=0;i<7;i++) if(S.workouts[addDays(ws,i)]) n++;
+  return n;
+}
+function toast(msg, acc){
+  const el = document.createElement('div');
+  el.className = 'tst' + (acc?' acc':'');
+  el.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 320); }, 2600);
+}
+function openModal(title, body, foot){
+  $('#modal-root').innerHTML = '<div class="mback" data-act="closeModal"></div>'+
+    '<div class="sheet" role="dialog"><div class="sheet-h"><b>'+title+'</b><button class="sheet-x" data-act="closeModal">✕</button></div>'+
+    '<div class="sheet-b">'+body+'</div>'+(foot?'<div class="sheet-f">'+foot+'</div>':'')+'</div>';
+  $('#modal-root').classList.add('open');
+}
+function closeModal(){ $('#modal-root').classList.remove('open'); $('#modal-root').innerHTML=''; }
+
+/* ---------- views ---------- */
+let route = 'today';
+let selDate = todayStr();
+let histMonth = todayStr().slice(0,7);
+function render(){
+  const v = $('#view');
+  if(route==='today') v.innerHTML = vDay();
+  else if(route==='history') v.innerHTML = vHistory();
+  else v.innerHTML = vStats();
+  document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.classList.toggle('on', b.dataset.tab===route));
+  $('#hdr-week').textContent = weekCount();
+  $('#hdr-target').textContent = '/'+(S.settings.weekTarget||3);
+}
+
+function vDay(){
+  const d = selDate;
+  const w = S.workouts[d];
+  const isT = d === todayStr();
+  let html = '<div class="daynav">'+
+    '<button class="iconbtn" data-act="dPrev">‹</button>'+
+    '<div class="dn">'+(isT?'Bu gün':fmtShort(d))+'<span>'+fmtDate(d)+'</span></div>'+
+    (isT?'<div class="iconbtn" style="opacity:.25;pointer-events:none">›</div>':'<button class="iconbtn" data-act="dNext">›</button>')+
+  '</div>';
+  if(!w){
+    html += '<div class="hero"><div class="hb">Məşq günüdür? 💪</div><div class="hs">'+(isT?'Bu gün':fmtShort(d))+' üçün hələ qeyd yoxdur</div></div>';
+    html += '<div class="card" style="border:none;background:none;padding:0"><button class="btn" data-act="startWorkout">🏋️ Məşqə başla</button></div>';
+    return html;
+  }
+  html += '<div class="card"><h3>🏋️ Məşq <span class="r">'+fmtMin(w.dur)+(w.gym?' · 📍'+esc(w.gym):'')+'</span></h3>';
+  if((w.ex||[]).length){
+    html += w.ex.map((ex,i)=>{
+      const mx = Math.max(...(ex.sets||[]).map(s=>Number(s.w)||0),0);
+      const isPR = mx>0 && mx >= allTimeMax(ex.name, null) && mx > allTimeMax(ex.name, d);
+      return '<div class="exrow" data-act="editEx" data-i="'+i+'"><div class="xh"><span class="xn">'+esc(ex.name)+'</span>'+(isPR?'<span class="pr-flag">🏅 PR</span>':'')+'<span class="open">✎</span></div>'+
+        '<div class="xs">'+setsStr(ex.sets)+'</div></div>';
+    }).join('');
+  } else html += '<div class="empty">Hərəkət əlavə et</div>';
+  html += '<div style="display:flex;gap:8px;margin-top:12px">'+
+    '<button class="btn sm" style="flex:1" data-act="addExercise">+ Hərəkət</button>'+
+    '<button class="btn ghost sm" data-act="editMeta">⏱</button>'+
+    '<button class="btn danger sm" data-act="delWorkout">Sil</button></div></div>';
+  return html;
+}
+
+function vHistory(){
+  const [y,m] = histMonth.split('-').map(Number);
+  const list = Object.keys(S.workouts).filter(d=>d.slice(0,7)===histMonth).sort().reverse();
+  let totMin = 0; list.forEach(d=>totMin += (S.workouts[d].dur||0));
+  let html = '<div class="daynav">'+
+    '<button class="iconbtn" data-act="hPrev">‹</button>'+
+    '<div class="dn">'+MONTHS[m-1]+' '+y+'<span>'+list.length+' məşq · '+fmtMin(totMin)+'</span></div>'+
+    '<button class="iconbtn" data-act="hNext">›</button></div>';
+  html += '<div class="card">';
+  if(!list.length) html += '<div class="empty">Bu ayda məşq yoxdur</div>';
+  else html += list.map(d=>{
+    const w = S.workouts[d];
+    const best = (w.ex||[]).reduce((acc,e)=>{ const mx = Math.max(...(e.sets||[]).map(s=>Number(s.w)||0),0); return mx>acc.w?{n:e.name,w:mx}:acc; }, {n:'',w:0});
+    return '<div class="hrow" data-act="openDay" data-date="'+d+'">'+
+      '<div class="hd"><b class="num">'+parseD(d).getDate()+'</b><span>'+WD[parseD(d).getDay()]+'</span></div>'+
+      '<div class="hm"><div class="ht">'+((w.ex||[]).length)+' hərəkət · '+fmtMin(w.dur)+(w.gym?' · 📍'+esc(w.gym):'')+'</div>'+
+      '<div class="hs2">'+(best.w?('ən ağır: '+esc(best.n)+' '+best.w+' kq'):'yüngül gün')+'</div></div>'+
+      '<span class="open">›</span></div>';
+  }).join('');
+  html += '</div>';
+  return html;
+}
+
+function vStats(){
+  const ym = todayStr().slice(0,7);
+  const monthList = Object.keys(S.workouts).filter(d=>d.slice(0,7)===ym);
+  let totMin = 0; monthList.forEach(d=>totMin += (S.workouts[d].dur||0));
+  // PRs
+  const prs = {};
+  for(const d of Object.keys(S.workouts)){
+    for(const e of (S.workouts[d].ex||[])){
+      const nm = (e.name||'').trim(); if(!nm) continue;
+      const mx = Math.max(...(e.sets||[]).map(s=>Number(s.w)||0),0);
+      const key = nm.toLowerCase();
+      if(!prs[key] || mx > prs[key].w) prs[key] = {name:nm, w:mx, d};
+    }
+  }
+  const prList = Object.values(prs).filter(x=>x.w>0).sort((a,b)=>b.w-a.w).slice(0,8);
+  let html = '<div style="display:flex;gap:10px">'+
+    '<div class="tile"><div class="k">Bu ay</div><div class="v num">'+monthList.length+'</div><div class="k">məşq</div></div>'+
+    '<div class="tile"><div class="k">Ümumi vaxt</div><div class="v num" style="font-size:16px">'+fmtMin(totMin)+'</div><div class="k">bu ay</div></div>'+
+    '<div class="tile"><div class="k">Bu həftə</div><div class="v num">'+weekCount()+'/'+(S.settings.weekTarget||3)+'</div><div class="k">'+(weekCount()>=(S.settings.weekTarget||3)?'hədəf ✓':'hədəf')+'</div></div>'+
+  '</div>';
+  // progression chart
+  const names = allExNames();
+  if(names.length){
+    const sel = S.settings.chartEx && names.includes(S.settings.chartEx) ? S.settings.chartEx : names[0];
+    const pts = [];
+    for(const d of Object.keys(S.workouts).sort()){
+      for(const e of (S.workouts[d].ex||[])){
+        if((e.name||'').toLowerCase().trim() !== sel.toLowerCase().trim()) continue;
+        const mx = Math.max(...(e.sets||[]).map(s=>Number(s.w)||0),0);
+        if(mx>0) pts.push({d, w:mx});
+      }
+    }
+    html += '<div class="card" style="margin-top:12px"><h3>📈 İnkişaf — maks çəki</h3>'+
+      '<select data-sel="chartEx" style="margin-bottom:10px">'+names.map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
+      (pts.length>=2 ? chartSVG(pts) : '<div class="empty">Qrafik üçün ən azı 2 məşq lazımdır</div>')+'</div>';
+  }
+  html += '<div class="card"><h3>🏅 Şəxsi rekordlar</h3>';
+  html += prList.length ? prList.map((x,i)=>'<div class="prrow"><span>'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'🏅')+'</span><div>'+esc(x.name)+'<div class="pd">'+fmtShort(x.d)+'</div></div><span class="pa">'+x.w+' kq</span></div>').join('') : '<div class="empty">Hələ rekord yoxdur — zala get! 💪</div>';
+  html += '</div>';
+  return html;
+}
+function chartSVG(pts){
+  const H = 130, padB = 20, padT = 14, padX = 10;
+  const n = pts.length;
+  const W = Math.max(n*34, 280);
+  const vals = pts.map(p=>p.w);
+  const mx = Math.max(...vals), mn = Math.min(...vals);
+  const span = (mx-mn) || 1;
+  const P = pts.map((p,i)=>[padX + i*((W-2*padX)/(n-1||1)), H-padB - ((p.w-mn)/span)*(H-padB-padT-10) - 5]);
+  let s = '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="min-width:'+Math.min(W,440)+'px">';
+  s += '<line x1="4" y1="'+(H-padB)+'" x2="'+(W-4)+'" y2="'+(H-padB)+'" stroke="var(--grid)"/>';
+  const path = P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  s += '<path d="'+path+' L'+P[n-1][0].toFixed(1)+' '+(H-padB)+' L'+P[0][0].toFixed(1)+' '+(H-padB)+' Z" fill="var(--acc)" opacity="0.1"/>';
+  s += '<path d="'+path+'" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  P.forEach((p,i)=>{
+    s += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===n-1?4.5:2.6)+'" fill="var(--acc)"'+(i===n-1?' stroke="var(--surface)" stroke-width="1.6"':'')+'><title>'+esc(fmtShort(pts[i].d))+': '+pts[i].w+' kq</title></circle>';
+    s += '<text class="val-t" x="'+p[0].toFixed(1)+'" y="'+(p[1]-8).toFixed(1)+'" text-anchor="middle">'+pts[i].w+'</text>';
+    if(n<=10 || i%2===0) s += '<text class="axis-t" x="'+p[0].toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+parseD(pts[i].d).getDate()+'/'+(parseD(pts[i].d).getMonth()+1)+'</text>';
+  });
+  s += '</svg>';
+  return '<div class="chart-wrap">'+s+'</div>';
+}
+
+/* ---------- forms ---------- */
+function startForm(){
+  const body = '<label>Müddət (dəq)</label><input type="number" id="sf-dur" min="0" value="60" inputmode="numeric">'+
+    '<label>📍 Zal (istəyə bağlı)</label><input id="sf-gym" maxlength="40" list="gyms" placeholder="Məs: Fitness City" value="'+esc(allGyms()[0]||'')+'">'+
+    '<datalist id="gyms">'+allGyms().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>';
+  openModal('🏋️ Məşqə başla', body, '<button class="btn" data-act="saveStart">Başla</button>');
+}
+function metaForm(){
+  const w = S.workouts[selDate]; if(!w) return;
+  const body = '<label>Müddət (dəq)</label><input type="number" id="sf-dur" min="0" value="'+(w.dur||60)+'" inputmode="numeric">'+
+    '<label>📍 Zal</label><input id="sf-gym" maxlength="40" list="gyms" value="'+esc(w.gym||'')+'">'+
+    '<datalist id="gyms">'+allGyms().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>';
+  openModal('⏱ Məşq məlumatları', body, '<button class="btn" data-act="saveMeta">Yadda saxla</button>');
+}
+function exForm(i){
+  const w = S.workouts[selDate];
+  const ex = (i!=null && w) ? w.ex[i] : null;
+  const row = s => '<div class="ex-set'+(s&&s.drop?' drop':'')+'"'+(s&&s.drop?' data-drop="1"':'')+'>'+(s&&s.drop?'<span class="ds">↘</span>':'')+
+    '<input type="number" min="0" placeholder="təkrar" class="xr" inputmode="numeric" value="'+(s?s.r:'')+'"><span style="color:var(--faint)">×</span><input type="text" placeholder="kq" class="xw" inputmode="decimal" value="'+(s?(s.w||''):'')+'"></div>';
+  const body = '<label>Hərəkət *</label><input id="xf-name" maxlength="50" list="exnames" value="'+esc(ex?ex.name:'')+'" placeholder="Məs: Bench press">'+
+    '<datalist id="exnames">'+allExNames().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'+
+    '<div id="xf-last" class="note"></div>'+
+    '<label>Setlər</label><div id="xf-sets">'+(ex&&ex.sets&&ex.sets.length?ex.sets.map(row).join(''):row(null))+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-act="addRow">+ Set</button><button class="btn ghost sm" style="flex:1" data-act="addDrop">↘ Dropset</button></div>';
+  openModal(ex?'Hərəkəti redaktə et':'Hərəkət əlavə et', body,
+    (ex?'<button class="btn danger sm" data-act="delEx" data-i="'+i+'">Sil</button>':'')+
+    '<button class="btn ok" data-act="saveEx"'+(ex?' data-i="'+i+'"':'')+'>'+(ex?'Yadda saxla':'Əlavə et')+'</button>');
+}
+
+/* ---------- actions ---------- */
+const ACTIONS = {
+  closeModal,
+  dPrev(){ selDate = addDays(selDate,-1); render(); },
+  dNext(){ if(selDate < todayStr()){ selDate = addDays(selDate,1); render(); } },
+  hPrev(){ const [y,m]=histMonth.split('-').map(Number); const d=new Date(y,m-2,1); histMonth=d.getFullYear()+'-'+pad(d.getMonth()+1); render(); },
+  hNext(){ const [y,m]=histMonth.split('-').map(Number); const d=new Date(y,m,1); histMonth=d.getFullYear()+'-'+pad(d.getMonth()+1); render(); },
+  openDay(el){ selDate = el.dataset.date; route='today'; render(); },
+  startWorkout(){ startForm(); },
+  saveStart(){
+    S.workouts[selDate] = {dur: Number($('#sf-dur').value)||60, gym: $('#sf-gym').value.trim(), ex:[]};
+    save(); closeModal(); render();
+    toast('Məşq başladı — uğurlar! 🔥', true);
+  },
+  editMeta(){ metaForm(); },
+  saveMeta(){
+    const w = S.workouts[selDate]; if(!w) return;
+    w.dur = Number($('#sf-dur').value)||0;
+    w.gym = $('#sf-gym').value.trim();
+    save(); closeModal(); render();
+  },
+  delWorkout(){
+    delete S.workouts[selDate];
+    save(); closeModal(); render();
+    toast('Məşq silindi', false);
+  },
+  addExercise(){ exForm(); },
+  editEx(el){ exForm(Number(el.dataset.i)); },
+  addRow(){
+    const d = document.createElement('div');
+    d.className = 'ex-set';
+    d.innerHTML = '<input type="number" min="0" placeholder="təkrar" class="xr" inputmode="numeric"><span style="color:var(--faint)">×</span><input type="text" placeholder="kq" class="xw" inputmode="decimal">';
+    $('#xf-sets').appendChild(d);
+  },
+  addDrop(){
+    if(!$('#xf-sets .ex-set')){ toast('Əvvəl adi set əlavə et', false); return; }
+    const d = document.createElement('div');
+    d.className = 'ex-set drop';
+    d.dataset.drop = '1';
+    d.innerHTML = '<span class="ds">↘</span><input type="number" min="0" placeholder="təkrar" class="xr" inputmode="numeric"><span style="color:var(--faint)">×</span><input type="text" placeholder="kq" class="xw" inputmode="decimal">';
+    $('#xf-sets').appendChild(d);
+  },
+  saveEx(el){
+    const name = $('#xf-name').value.trim();
+    if(!name){ toast('Hərəkətin adını yaz', false); return; }
+    const sets = [];
+    document.querySelectorAll('#xf-sets .ex-set').forEach(r=>{
+      const rr = Number(r.querySelector('.xr').value)||0;
+      const ww = numv(r.querySelector('.xw').value);
+      if(rr>0) sets.push(r.dataset.drop ? {r:rr, w:ww, drop:true} : {r:rr, w:ww});
+    });
+    while(sets.length && sets[0].drop) delete sets[0].drop;
+    if(!sets.length){ toast('Ən azı bir set daxil et', false); return; }
+    const w = S.workouts[selDate]; if(!w) return;
+    const i = (el && el.dataset.i !== undefined) ? Number(el.dataset.i) : null;
+    const nowMax = Math.max(...sets.map(s=>Number(s.w)||0),0);
+    const nowReps = sets.reduce((s,x)=>s+(Number(x.r)||0),0);
+    if(i != null && w.ex[i]){
+      w.ex[i] = {name, sets};
+      save(); closeModal(); render();
+      toast('Yeniləndi ✓', true);
+      return;
+    }
+    const last = lastExInfo(name, selDate);
+    const atm = allTimeMax(name, selDate);
+    w.ex.push({name, sets});
+    save(); closeModal(); render();
+    if(nowMax > 0 && nowMax > atm) toast('🏅 Yeni şəxsi rekord: '+name+' — '+nowMax+' kq!', true);
+    else if(last){
+      if(nowMax > last.maxW) toast('📈 Artım: '+last.maxW+' → '+nowMax+' kq. Əla! 💪', true);
+      else if(nowMax < last.maxW) toast('📉 Keçən dəfə ('+fmtShort(last.date)+') '+last.maxW+' kq idi. Geriləmə — toparlan! 😤', false);
+      else if(nowReps > last.reps) toast('📈 Eyni çəki, daha çox təkrar ('+last.reps+' → '+nowReps+') 👍', true);
+      else toast('Keçən dəfə ilə eyni ('+(last.maxW?last.maxW+' kq':last.reps+' təkrar')+') — növbəti dəfə artır! 😤', false);
+    }
+  },
+  delEx(el){
+    const w = S.workouts[selDate]; if(!w) return;
+    w.ex.splice(Number(el.dataset.i),1);
+    save(); closeModal(); render();
+  },
+  openSettings(){
+    const body = '<label>Həftəlik məşq hədəfi</label><input type="number" id="st-t" min="1" max="7" value="'+(S.settings.weekTarget||3)+'">'+
+      '<div class="sec">Məlumatlar</div>'+
+      '<button class="btn ghost sm" style="width:100%" data-act="exportData">📤 İxrac et (JSON)</button>'+
+      '<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="importData">📥 İdxal et</button>'+
+      '<div class="note">📱 <b>Telefona quraşdırmaq:</b> bu səhifəni Safari-də aç → Paylaş → "Add to Home Screen". Məlumatlar bu cihazda saxlanılır — arabir ixrac elə. Versiya: v'+APP_VER+'</div>';
+    openModal('⚙️ Tənzimləmələr', body, '<button class="btn" data-act="saveSettings">Yadda saxla</button>');
+  },
+  saveSettings(){
+    S.settings.weekTarget = Math.max(1, Math.min(7, Number($('#st-t').value)||3));
+    save(); closeModal(); render();
+  },
+  exportData(){
+    try{
+      const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'soska-zal-'+todayStr()+'.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+      toast('İxrac edildi ✓', true);
+    }catch(e){ toast('Alınmadı', false); }
+  },
+  importData(){
+    openModal('📥 İdxal', '<div class="note">Əvvəl ixrac etdiyin JSON-u bura yapışdır. Cari məlumatların üzərinə yazılacaq.</div><textarea id="imp" rows="8" style="margin-top:8px;font-size:11px"></textarea>',
+      '<button class="btn danger" data-act="doImport">İdxal et</button>');
+  },
+  doImport(){
+    try{
+      const d = JSON.parse($('#imp').value);
+      if(!d || !d.workouts) throw 0;
+      S = d; save(); closeModal(); render();
+      toast('İdxal edildi ✓', true);
+    }catch(e){ toast('Yanlış format', false); }
+  },
+};
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if(tab){ route = tab.dataset.tab; if(route==='today') selDate = todayStr(); if(route==='history') histMonth = todayStr().slice(0,7); render(); return; }
+  const el = e.target.closest('[data-act]');
+  if(el && ACTIONS[el.dataset.act]) ACTIONS[el.dataset.act](el);
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'xf-name'){
+    const info = lastExInfo(e.target.value, selDate);
+    const el = $('#xf-last');
+    if(el) el.textContent = info ? ('Son dəfə ('+fmtShort(info.date)+'): '+info.str) : '';
+  }
+});
+document.addEventListener('change', e => {
+  if(e.target.dataset && e.target.dataset.sel === 'chartEx'){
+    S.settings.chartEx = e.target.value;
+    save(); render();
+  }
+});
+
+load();
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
